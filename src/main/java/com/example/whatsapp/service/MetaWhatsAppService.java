@@ -32,7 +32,7 @@ public class MetaWhatsAppService {
         payload.put("to", normalize(request.to()));
         payload.put("type", "text");
         payload.put("text", text);
-
+        System.out.println("====================="+payload);
         return post(payload,request.businessId());
     }
 
