@@ -8,9 +8,21 @@ spring:
     mongodb:
       auto-index-creation: true
       uri: ${MONGO_PUBLIC_URL:mongodb://mongo:IhJUVijSXAkHtZamdCklWrFQZMBjYPEz@trolley.proxy.rlwy.net:42068/kskmessagingservice?ssl=false&authSource=admin}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
 
 management:
   endpoints:
     web:
       exposure:
         include: health,info
+
+# Uploaded WhatsApp template images are stored outside the packaged JAR.
+# Set APP_PUBLIC_BASE_URL to the public HTTPS origin of this service in production.
+app:
+  media:
+    upload-dir: ${MEDIA_UPLOAD_DIR:./uploads}
+    public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:8080}
+

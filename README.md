@@ -12,7 +12,7 @@ Direct integration with Meta's WhatsApp Cloud API. No WATI, WhatChimp, Twilio, o
 - Receive inbound WhatsApp events/status callbacks
 - X-Hub-Signature-256 validation
 - Environment-variable based credentials
-- Java 21 + Spring Boot 3
+- Java 17 + Spring Boot 3
 
 ## 1. Meta prerequisites
 
@@ -31,6 +31,9 @@ For production, use a proper system-user/permanent access-token setup rather tha
 Linux/macOS:
 
 ```bash
+export MONGO_PUBLIC_URL="YOUR_MONGODB_CONNECTION_URI"
+export APP_PUBLIC_BASE_URL="https://your-public-domain.com"
+export MEDIA_UPLOAD_DIR="./uploads"
 export META_PHONE_NUMBER_ID="YOUR_PHONE_NUMBER_ID"
 export META_ACCESS_TOKEN="YOUR_ACCESS_TOKEN"
 export META_VERIFY_TOKEN="YOUR_RANDOM_VERIFY_TOKEN"
@@ -43,6 +46,9 @@ export META_MAX_BATCH_SIZE="1000"
 Windows PowerShell:
 
 ```powershell
+$env:MONGO_PUBLIC_URL="YOUR_MONGODB_CONNECTION_URI"
+$env:APP_PUBLIC_BASE_URL="https://your-public-domain.com"
+$env:MEDIA_UPLOAD_DIR="./uploads"
 $env:META_PHONE_NUMBER_ID="YOUR_PHONE_NUMBER_ID"
 $env:META_ACCESS_TOKEN="YOUR_ACCESS_TOKEN"
 $env:META_VERIFY_TOKEN="YOUR_RANDOM_VERIFY_TOKEN"
@@ -108,7 +114,33 @@ Example with variables:
 }
 ```
 
-## 6. Bulk text
+## 6. Upload an optional template header image
+
+Upload a JPEG, PNG or WEBP image (maximum 10 MB):
+
+```bash
+curl -X POST http://localhost:8080/api/whatsapp/media/image \
+  -F "file=@./banner.jpg"
+```
+
+The response includes `imageUrl`. In production, set `APP_PUBLIC_BASE_URL` to this service's public HTTPS origin and `MEDIA_UPLOAD_DIR` to persistent writable storage. The generated URL must be reachable by Meta without authentication. Set `APP_PUBLIC_BASE_URL` to the actual public HTTPS domain (not localhost) before uploading images for production sends. The application stores files on disk under `./uploads` by default and serves them at `/uploads/**`; files are deliberately not written inside the packaged JAR's `src/main/resources`, because that location is not writable/reliable after deployment.
+
+Pass the returned URL as the optional `image` property when sending an IMAGE-header template:
+
+```json
+{
+  "to": "919876543210",
+  "templateName": "order_update",
+  "languageCode": "en_US",
+  "bodyParameters": ["Customer", "12345"],
+  "image": "https://your-public-domain.com/uploads/your-image.jpg",
+  "businessId": "YOUR_BUSINESS_ID"
+}
+```
+
+If `image` is omitted or blank, no header component is sent. Only include it when the approved Meta template has an IMAGE header. If the template has an IMAGE header, Meta requires the image parameter; if it has no IMAGE header, omit `image`.
+
+## 7. Bulk text
 
 ```bash
 curl -X POST http://localhost:8080/api/whatsapp/send/bulk/text \
@@ -121,7 +153,7 @@ curl -X POST http://localhost:8080/api/whatsapp/send/bulk/text \
   }'
 ```
 
-## 7. Bulk templates
+## 8. Bulk templates
 
 ```bash
 curl -X POST http://localhost:8080/api/whatsapp/send/bulk/template \
@@ -144,7 +176,7 @@ curl -X POST http://localhost:8080/api/whatsapp/send/bulk/template \
   }'
 ```
 
-## 8. Webhook
+## 9. Webhook
 
 Configure the Meta webhook callback URL:
 

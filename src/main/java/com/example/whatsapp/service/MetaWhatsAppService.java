@@ -74,25 +74,50 @@ public class MetaWhatsAppService {
     }
 
     public Object sendTemplate(TemplateRequest request) {
-        Map<String,Object> template = new LinkedHashMap<>();
+        Map<String, Object> template = new LinkedHashMap<>();
         template.put("name", request.templateName());
         template.put("language", Map.of("code", request.languageCode()));
 
-        if (request.bodyParameters() != null && !request.bodyParameters().isEmpty()) {
-            List<Map<String,String>> parameters = request.bodyParameters().stream()
-                    .map(value -> Map.of("type", "text", "text", value))
-                    .toList();
-            template.put("components", List.of(
-                    Map.of("type", "body", "parameters", parameters)
-            ));
+        List<Map<String, Object>> components = new ArrayList<>();
+
+        // IMAGE header is included only when the caller supplies an image URL.
+        if (request.image() != null && !request.image().isBlank()) {
+            String imageUrl = request.image().trim();
+            if (!imageUrl.startsWith("https://")) {
+                throw new IllegalArgumentException(
+                        "Template image must be a publicly accessible HTTPS URL.");
+            }
+            Map<String, Object> imageParameter = new LinkedHashMap<>();
+            imageParameter.put("type", "image");
+            imageParameter.put("image", Map.of("link", imageUrl));
+
+            Map<String, Object> header = new LinkedHashMap<>();
+            header.put("type", "header");
+            header.put("parameters", List.of(imageParameter));
+            components.add(header);
         }
 
-        Map<String,Object> payload = new LinkedHashMap<>();
+        if (request.bodyParameters() != null && !request.bodyParameters().isEmpty()) {
+            List<Map<String, String>> parameters = request.bodyParameters().stream()
+                    .map(value -> Map.of("type", "text", "text", value))
+                    .toList();
+            components.add(Map.of("type", "body", "parameters", parameters));
+        }
+
+        if (!components.isEmpty()) {
+            template.put("components", components);
+        }
+
+        Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("messaging_product", "whatsapp");
+        payload.put("recipient_type", "individual");
         payload.put("to", normalize(request.to()));
         payload.put("type", "template");
         payload.put("template", template);
 
+        if (request.businessId() != null && !request.businessId().isBlank()) {
+            return post(payload, request.businessId());
+        }
         return post(payload);
     }
 

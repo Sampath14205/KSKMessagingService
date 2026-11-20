@@ -7,5 +7,7 @@ public record TemplateRequest(
         @NotBlank String to,
         @NotBlank String templateName,
         @NotBlank String languageCode,
-        List<String> bodyParameters
+        List<String> bodyParameters,
+        String image,
+        String businessId
 ) {}

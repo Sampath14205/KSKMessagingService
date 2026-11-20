@@ -3,7 +3,12 @@ services:
     build: .
     ports:
       - "8080:8080"
+    volumes:
+      - ./uploads:/app/uploads
     environment:
+      MONGO_PUBLIC_URL: ${MONGO_PUBLIC_URL}
+      APP_PUBLIC_BASE_URL: ${APP_PUBLIC_BASE_URL:-http://localhost:8080}
+      MEDIA_UPLOAD_DIR: /app/uploads
       META_PHONE_NUMBER_ID: ${META_PHONE_NUMBER_ID}
       META_ACCESS_TOKEN: ${META_ACCESS_TOKEN}
       META_VERIFY_TOKEN: ${META_VERIFY_TOKEN}
