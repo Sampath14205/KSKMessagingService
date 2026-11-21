@@ -2,6 +2,8 @@ package com.example.whatsapp.controller;
 
 import com.example.whatsapp.model.WhatsAppConfiguration;
 import com.example.whatsapp.service.DatabaseConfigurationService;
+import com.example.whatsapp.model.BusinessInfo;
+import com.example.whatsapp.repository.BusinessInfoRepository;
 import com.example.whatsapp.model.InboundWhatsAppMessage;
 import com.example.whatsapp.service.InboundMessageStore;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -17,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/webhook/whatsapp")
@@ -24,12 +27,15 @@ public class WhatsAppWebhookController {
     private static final Logger log = LoggerFactory.getLogger(WhatsAppWebhookController.class);
 
     private final DatabaseConfigurationService configurationService;
+    private final BusinessInfoRepository businessInfoRepository;
     private final ObjectMapper objectMapper;
     private final InboundMessageStore store;
 
     public WhatsAppWebhookController(DatabaseConfigurationService configurationService,
+                                     BusinessInfoRepository businessInfoRepository,
                                      ObjectMapper objectMapper, InboundMessageStore store) {
         this.configurationService = configurationService;
+        this.businessInfoRepository = businessInfoRepository;
         this.objectMapper = objectMapper;
         this.store = store;
     }
@@ -39,9 +45,9 @@ public class WhatsAppWebhookController {
             @RequestParam(name = "hub.mode", required = false) String mode,
             @RequestParam(name = "hub.verify_token", required = false) String verifyToken,
             @RequestParam(name = "hub.challenge", required = false) String challenge) {
-        WhatsAppConfiguration config = verifyToken == null ? null
-                : configurationService.findByVerifyToken(verifyToken);
-        if ("subscribe".equals(mode) && config != null && config.active()) {
+        Optional<BusinessInfo> config = verifyToken == null ? null
+                : businessInfoRepository.findByBusinessId(verifyToken);
+        if ("subscribe".equals(mode) && config.isPresent()) {
             return ResponseEntity.ok(challenge == null ? "" : challenge);
         }
         return ResponseEntity.status(403).body("Verification failed");

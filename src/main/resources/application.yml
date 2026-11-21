@@ -26,3 +26,11 @@ app:
     upload-dir: ${MEDIA_UPLOAD_DIR:./uploads}
     public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:8080}
 
+cloudflare:
+  r2:
+    account-id: ${R2_ACCOUNT_ID:0ae515480cb815f6e83857046ca7b8ad}
+    access-key-id: ${R2_ACCESS_KEY_ID:62824783945aee70d5158c625bd0c4bb}
+    secret-access-key: ${R2_SECRET_ACCESS_KEY:66cb476b0b89bd2c86da81cda26a25767c939d161c6b9ed7b71148e72f51baf9}
+    bucket-name: ${R2_BUCKET_NAME:ksk-bucket}
+    # Public bucket URL or your R2 custom domain, e.g. https://images.example.com
+    public-base-url: ${R2_PUBLIC_BASE_URL:https://pub-5abf154ace9c4d419c7f6d4745244010.r2.dev}
