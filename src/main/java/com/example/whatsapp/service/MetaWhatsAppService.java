@@ -116,6 +116,8 @@ public class MetaWhatsAppService {
         payload.put("template", template);
 
         if (request.businessId() != null && !request.businessId().isBlank()) {
+            System.out.println("====================="+payload);
+            System.out.println("====================="+request.businessId());
             return post(payload, request.businessId());
         }
         return post(payload);
