@@ -101,7 +101,7 @@ public class MetaWhatsAppService {
             List<Map<String, String>> parameters = request.bodyParameters().stream()
                     .map(value -> Map.of("type", "text", "text", value))
                     .toList();
-            components.add(Map.of("type", "body", "parameters", parameters));
+            //components.add(Map.of("type", "body", "parameters", parameters));
         }
 
         if (!components.isEmpty()) {
@@ -110,7 +110,7 @@ public class MetaWhatsAppService {
 
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("messaging_product", "whatsapp");
-        payload.put("recipient_type", "individual");
+        //payload.put("recipient_type", "individual");
         payload.put("to", normalize(request.to()));
         payload.put("type", "template");
         payload.put("template", template);
